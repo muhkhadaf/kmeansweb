@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RS Cinta Kasih - Riwayat Clustering Penyakit Stroke Ringan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body class="bg-gradient-to-br from-indigo-500 to-purple-600 min-h-screen p-5">
+    <div class="max-w-7xl mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-blue-600 to-purple-600 text-white p-6">
+            <div class="text-center mb-4">
+                <div class="flex justify-center mb-3">
+                    <img src="{{ url_for('static', filename='cintakasih-removebg-preview.png') }}" 
+                         alt="RS Cinta Kasih Logo" 
+                         class="h-16 w-auto">
+                </div>
+                <h1 class="text-2xl font-bold mb-1">RS Cinta Kasih</h1>
+                <h2 class="text-xl font-semibold mb-2">Riwayat Clustering Penyakit Stroke Ringan</h2>
+            </div>
+            <div class="flex justify-between items-center">
+                <span class="text-blue-100">Selamat datang, {{ session.username }}!</span>
+                <a href="{{ url_for('logout') }}" class="bg-red-500 hover:bg-red-600 px-4 py-2 rounded-lg transition-colors duration-200">
+                    Logout
+                </a>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="bg-gray-50 px-6 py-4 border-b">
+            <div class="flex space-x-6">
+                <a href="{{ url_for('index') }}" class="text-gray-600 hover:text-blue-600 font-medium transition-colors duration-200">
+                    Beranda
+                </a>
+                <a href="{{ url_for('history') }}" class="text-blue-600 font-medium border-b-2 border-blue-600 pb-1">
+                    Riwayat
+                </a>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="p-6">
+            <!-- Filter Section -->
+            <div class="mb-6 bg-gray-50 p-4 rounded-lg">
+                <h3 class="text-lg font-semibold mb-3 text-gray-800">Filter Berdasarkan Tingkat Risiko:</h3>
+                <div class="flex flex-wrap gap-3">
+                    <button onclick="filterByRisk('all')" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                        Semua
+                    </button>
+                    <button onclick="filterByRisk('Risiko Sedang')" class="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                        Risiko Sedang
+                    </button>
+                    <button onclick="filterByRisk('Risiko Tinggi')" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                        Risiko Tinggi
+                    </button>
+                </div>
+            </div>
+
+            {% if predictions %}
+                <div class="overflow-x-auto">
+                    <table class="w-full bg-white border border-gray-200 rounded-lg overflow-hidden">
+                        <thead class="bg-gray-100">
+                            <tr>
+                                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700 border-b">Tanggal</th>
+                                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700 border-b">Dokter</th>
+                                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700 border-b">Nama Pasien</th>
+                                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700 border-b">Usia</th>
+                                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700 border-b">Tekanan Darah</th>
+                                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700 border-b">Kolesterol</th>
+                                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700 border-b">BMI</th>
+                                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700 border-b">Hasil Prediksi</th>
+                                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700 border-b">Probabilitas</th>
+                                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700 border-b">Tingkat Risiko</th>
+                                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700 border-b">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for prediction in predictions %}
+                            <tr class="hover:bg-gray-50 transition-colors duration-150" data-risk="{{ prediction.risk_level }}">
+                                <td class="px-4 py-3 text-sm text-gray-700 border-b">{{ prediction.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                                <td class="px-4 py-3 text-sm text-gray-700 border-b">
+                                    <span class="inline-block px-2 py-1 text-xs font-medium text-blue-800 bg-blue-100 rounded-full">
+                                        {{ prediction.username or '-' }}
+                                    </span>
+                                </td>
+                                <td class="px-4 py-3 text-sm text-gray-700 border-b">{{ prediction.nama_lengkap or '-' }}</td>
+                                <td class="px-4 py-3 text-sm text-gray-700 border-b">{{ prediction.usia }}</td>
+                                <td class="px-4 py-3 text-sm text-gray-700 border-b">{{ prediction.tekanan_darah }}</td>
+                                <td class="px-4 py-3 text-sm text-gray-700 border-b">{{ prediction.kolesterol }}</td>
+                                <td class="px-4 py-3 text-sm text-gray-700 border-b">{{ "%.1f"|format(prediction.bmi) }}</td>
+                                <td class="px-4 py-3 text-sm text-gray-700 border-b">{{ prediction.prediction_result }}</td>
+                                <td class="px-4 py-3 text-sm text-gray-700 border-b">{{ "%.2f"|format(prediction.prediction_probability * 100) }}%</td>
+                                <td class="px-4 py-3 text-sm border-b">
+                                    {% if prediction.risk_level == 'Risiko Rendah' %}
+                                        <span class="inline-block px-3 py-1 text-xs font-semibold text-green-800 bg-green-100 rounded-full">
+                                            {{ prediction.risk_level }}
+                                        </span>
+                                    {% elif prediction.risk_level == 'Risiko Sedang' %}
+                                        <span class="inline-block px-3 py-1 text-xs font-semibold text-yellow-800 bg-yellow-100 rounded-full">
+                                            {{ prediction.risk_level }}
+                                        </span>
+                                    {% else %}
+                                        <span class="inline-block px-3 py-1 text-xs font-semibold text-red-800 bg-red-100 rounded-full">
+                                            {{ prediction.risk_level }}
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td class="px-4 py-3 text-sm border-b">
+                                    <button onclick="showDetail(this)" 
+                                            data-prediction='{{ prediction | tojson }}'
+                                            class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded text-xs transition-colors duration-200">
+                                        Detail
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-12">
+                    <div class="text-gray-500 mb-4">
+                        <svg class="mx-auto h-16 w-16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                    </div>
+                    <p class="text-lg text-gray-600 mb-2">Belum ada riwayat klasifikasi.</p>
+                    <p class="text-gray-500">
+                        <a href="{{ url_for('index') }}" class="text-blue-600 hover:text-blue-800 font-medium">
+                            Mulai klasifikasi pertama Anda
+                        </a>
+                    </p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        function filterByRisk(riskLevel) {
+            const rows = document.querySelectorAll('tbody tr');
+            
+            rows.forEach(row => {
+                const risk = row.getAttribute('data-risk');
+                if (riskLevel === 'all' || risk === riskLevel) {
+                    row.style.display = 'table-row';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        function showDetail(button) {
+            try {
+                const prediction = JSON.parse(button.getAttribute('data-prediction'));
+                
+                // Format tanggal lahir jika ada
+                let formattedBirthDate = '-';
+                if (prediction.tanggal_lahir) {
+                    const birthDate = new Date(prediction.tanggal_lahir);
+                    formattedBirthDate = birthDate.toLocaleDateString('id-ID', {
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric'
+                    });
+                }
+
+                Swal.fire({
+                    title: '<strong>Detail Informasi Pasien</strong>',
+                    html: `
+                        <div class="text-left space-y-4">
+                            <div class="bg-blue-50 p-6 rounded-lg">
+                                <h3 class="font-semibold text-blue-800 mb-4 text-lg">👤 Data Pribadi Pasien</h3>
+                                <div class="space-y-3">
+                                    <div class="flex justify-between items-center border-b border-blue-200 pb-2">
+                                        <span class="font-medium text-gray-700">Nama Lengkap:</span>
+                                        <span class="text-gray-900">${prediction.nama_lengkap || '-'}</span>
+                                    </div>
+                                    <div class="flex justify-between items-center border-b border-blue-200 pb-2">
+                                        <span class="font-medium text-gray-700">Tanggal Lahir:</span>
+                                        <span class="text-gray-900">${formattedBirthDate}</span>
+                                    </div>
+                                    <div class="flex justify-between items-center border-b border-blue-200 pb-2">
+                                        <span class="font-medium text-gray-700">Alamat:</span>
+                                        <span class="text-gray-900">${prediction.alamat || '-'}</span>
+                                    </div>
+                                    <div class="flex justify-between items-center border-b border-blue-200 pb-2">
+                                        <span class="font-medium text-gray-700">Nomor Telepon:</span>
+                                        <span class="text-gray-900">${prediction.nomor_telepon || '-'}</span>
+                                    </div>
+                                    <div class="flex justify-between items-center">
+                                        <span class="font-medium text-gray-700">Pekerjaan:</span>
+                                        <span class="text-gray-900">${prediction.pekerjaan || '-'}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `,
+                    width: '600px',
+                    showCloseButton: true,
+                    showConfirmButton: false,
+                    customClass: {
+                        popup: 'text-left'
+                    }
+                });
+            } catch (error) {
+                console.error('Error parsing prediction data:', error);
+                Swal.fire({
+                    title: 'Error!',
+                    text: 'Terjadi kesalahan saat menampilkan detail data.',
+                    icon: 'error'
+                });
+            }
+        }
+    </script>
+</body>
+</html>

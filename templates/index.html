@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RS Cinta Kasih - Sistem Clustering Penyakit Stroke Ringan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-indigo-500 to-purple-600 min-h-screen p-5">
+    <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-green-600 to-blue-600 text-white p-6">
+            <div class="text-center mb-4">
+                <div class="flex justify-center mb-3">
+                    <img src="{{ url_for('static', filename='cintakasih-removebg-preview.png') }}" 
+                         alt="RS Cinta Kasih Logo" 
+                         class="h-16 w-auto">
+                </div>
+                <h1 class="text-3xl font-bold mb-2">RS Cinta Kasih</h1>
+                <h2 class="text-xl font-semibold mb-2">Sistem Klasifikasi Risiko Kesehatan</h2>
+                <p class="text-green-100">Analisis risiko kesehatan berdasarkan data medis Anda</p>
+            </div>
+            <div class="flex justify-between items-center">
+                <span class="text-green-100">Selamat datang, {{ session.username }}!</span>
+                <a href="{{ url_for('logout') }}" class="bg-red-500 hover:bg-red-600 px-4 py-2 rounded-lg transition-colors duration-200">
+                    Logout
+                </a>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="bg-gray-50 px-6 py-4 border-b">
+            <div class="flex space-x-6">
+                <a href="{{ url_for('index') }}" class="text-blue-600 font-medium border-b-2 border-blue-600 pb-1">
+                    Beranda
+                </a>
+                <a href="{{ url_for('history') }}" class="text-gray-600 hover:text-blue-600 font-medium transition-colors duration-200">
+                    Riwayat
+                </a>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="p-6">
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    <div class="mb-6">
+                        {% for message in messages %}
+                            <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-2">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <!-- Form Section -->
+            <div class="bg-gray-50 rounded-lg p-6 mb-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">📋 Data Pasien & Kesehatan</h2>
+                <form id="healthForm" class="space-y-6">
+                    <!-- Patient Information Section -->
+                    <div class="bg-white rounded-lg p-4 border-l-4 border-blue-500">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">👤 Informasi Pasien</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Nama Lengkap -->
+                            <div>
+                                <label for="nama_lengkap" class="block text-sm font-medium text-gray-700 mb-2">Nama Lengkap:</label>
+                                <input type="text" id="nama_lengkap" name="nama_lengkap" required 
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                       placeholder="Masukkan nama lengkap">
+                            </div>
+
+                            <!-- Tanggal Lahir -->
+                            <div>
+                                <label for="tanggal_lahir" class="block text-sm font-medium text-gray-700 mb-2">Tanggal Lahir:</label>
+                                <input type="date" id="tanggal_lahir" name="tanggal_lahir" required 
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+
+                            <!-- Alamat -->
+                            <div class="md:col-span-2">
+                                <label for="alamat" class="block text-sm font-medium text-gray-700 mb-2">Alamat:</label>
+                                <textarea id="alamat" name="alamat" rows="2" required 
+                                          class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                          placeholder="Masukkan alamat lengkap"></textarea>
+                            </div>
+
+                            <!-- Nomor Telepon -->
+                            <div>
+                                <label for="nomor_telepon" class="block text-sm font-medium text-gray-700 mb-2">Nomor Telepon:</label>
+                                <input type="tel" id="nomor_telepon" name="nomor_telepon" required 
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                       placeholder="08xxxxxxxxxx">
+                            </div>
+
+                            <!-- Pekerjaan -->
+                            <div>
+                                <label for="pekerjaan" class="block text-sm font-medium text-gray-700 mb-2">Pekerjaan:</label>
+                                <input type="text" id="pekerjaan" name="pekerjaan" 
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                       placeholder="Masukkan pekerjaan">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Health Data Section -->
+                    <div class="bg-white rounded-lg p-4 border-l-4 border-green-500">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">🏥 Data Kesehatan</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Usia -->
+                        <div>
+                            <label for="usia" class="block text-sm font-medium text-gray-700 mb-2">Usia (tahun):</label>
+                            <input type="number" id="usia" name="usia" min="1" max="120" required 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+
+                        <!-- Jenis Kelamin -->
+                        <div>
+                            <label for="jenis_kelamin" class="block text-sm font-medium text-gray-700 mb-2">Jenis Kelamin:</label>
+                            <select id="jenis_kelamin" name="jenis_kelamin" required 
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="">Pilih jenis kelamin</option>
+                                <option value="0">Perempuan</option>
+                                <option value="1">Laki-laki</option>
+                            </select>
+                        </div>
+
+                        <!-- Tekanan Darah -->
+                        <div>
+                            <label for="tekanan_darah" class="block text-sm font-medium text-gray-700 mb-2">Tekanan Darah Sistolik (mmHg):</label>
+                            <input type="number" id="tekanan_darah" name="tekanan_darah" min="80" max="250" required 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <p class="text-xs text-gray-500 mt-1">Normal: 90-140 mmHg</p>
+                        </div>
+
+                        <!-- Kolesterol -->
+                        <div>
+                            <label for="kolesterol" class="block text-sm font-medium text-gray-700 mb-2">Kolesterol Total (mg/dL):</label>
+                            <input type="number" id="kolesterol" name="kolesterol" min="100" max="400" required 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <p class="text-xs text-gray-500 mt-1">Normal: < 200 mg/dL</p>
+                        </div>
+
+                        <!-- Gula Darah -->
+                        <div>
+                            <label for="gula_darah" class="block text-sm font-medium text-gray-700 mb-2">Gula Darah Puasa (mg/dL):</label>
+                            <input type="number" id="gula_darah" name="gula_darah" min="70" max="300" required 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <p class="text-xs text-gray-500 mt-1">Normal: 70-100 mg/dL</p>
+                        </div>
+
+                        <!-- BMI -->
+                        <div>
+                            <label for="bmi" class="block text-sm font-medium text-gray-700 mb-2">BMI (Body Mass Index):</label>
+                            <input type="number" id="bmi" name="bmi" min="10" max="50" step="0.1" required 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <p class="text-xs text-gray-500 mt-1">Normal: 18.5-24.9</p>
+                        </div>
+
+                        <!-- Merokok -->
+                        <div>
+                            <label for="merokok" class="block text-sm font-medium text-gray-700 mb-2">Status Merokok:</label>
+                            <select id="merokok" name="merokok" required 
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="">Pilih status merokok</option>
+                                <option value="0">Tidak Merokok</option>
+                                <option value="1">Merokok</option>
+                            </select>
+                        </div>
+
+                        <!-- Riwayat Keluarga -->
+                        <div>
+                            <label for="riwayat_keluarga" class="block text-sm font-medium text-gray-700 mb-2">Riwayat Penyakit Keluarga:</label>
+                            <select id="riwayat_keluarga" name="riwayat_keluarga" required 
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="">Pilih riwayat keluarga</option>
+                                <option value="0">Tidak Ada</option>
+                                <option value="1">Ada Riwayat Penyakit</option>
+                            </select>
+                        </div>
+
+                        <!-- Aktivitas Fisik -->
+                        <div>
+                            <label for="aktivitas_fisik" class="block text-sm font-medium text-gray-700 mb-2">Tingkat Aktivitas Fisik:</label>
+                            <select id="aktivitas_fisik" name="aktivitas_fisik" required 
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="">Pilih tingkat aktivitas</option>
+                                <option value="0">Rendah (Jarang olahraga)</option>
+                                <option value="1">Sedang (Olahraga 1-3x/minggu)</option>
+                                <option value="2">Tinggi (Olahraga >3x/minggu)</option>
+                            </select>
+                        </div>
+
+                        <!-- Status Stroke -->
+                        <div>
+                            <label for="status_stroke" class="block text-sm font-medium text-gray-700 mb-2">Riwayat Stroke:</label>
+                            <select id="status_stroke" name="status_stroke" required 
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="">Pilih riwayat stroke</option>
+                                <option value="0">Tidak Pernah</option>
+                                <option value="1">Pernah Stroke</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="text-center pt-6">
+                        <button type="submit" class="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold py-3 px-8 rounded-lg transition-all duration-200 transform hover:scale-105 shadow-lg">
+                            🔍 Analisis Risiko Kesehatan
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Loading -->
+            <div id="loading" class="hidden text-center py-8">
+                <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                <p class="mt-2 text-gray-600">Menganalisis data kesehatan Anda...</p>
+            </div>
+
+            <!-- Results Section -->
+            <div id="results" class="hidden">
+                <div class="bg-white rounded-lg shadow-lg p-6 border-l-4" id="resultCard">
+                    <h3 class="text-2xl font-bold mb-4">📊 Hasil Analisis Kesehatan</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Prediction Result -->
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h4 class="font-semibold text-gray-700 mb-2">Hasil Prediksi:</h4>
+                            <p id="predictionResult" class="text-xl font-bold"></p>
+                        </div>
+
+                        <!-- Probability -->
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h4 class="font-semibold text-gray-700 mb-2">Tingkat Kepercayaan:</h4>
+                            <p id="probability" class="text-xl font-bold"></p>
+                        </div>
+                    </div>
+
+                    <!-- Risk Level -->
+                    <div class="mt-6 p-4 rounded-lg" id="riskLevel">
+                        <h4 class="font-semibold mb-2">Tingkat Risiko:</h4>
+                        <div class="flex items-center">
+                            <span id="riskBadge" class="px-4 py-2 rounded-full font-semibold"></span>
+                        </div>
+                    </div>
+
+                    <!-- Recommendations -->
+                    <div class="mt-6 bg-blue-50 p-4 rounded-lg">
+                        <h4 class="font-semibold text-blue-800 mb-2">💡 Rekomendasi:</h4>
+                        <div id="recommendations" class="text-blue-700"></div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="mt-6 flex flex-wrap gap-3">
+                        <button onclick="resetForm()" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            🔄 Analisis Ulang
+                        </button>
+                        <a href="{{ url_for('history') }}" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg transition-colors duration-200 inline-block">
+                            📋 Lihat Riwayat
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('healthForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // Show loading
+            document.getElementById('loading').classList.remove('hidden');
+            document.getElementById('results').classList.add('hidden');
+            
+            // Get form data and convert to JSON
+            const formData = new FormData(this);
+            const jsonData = {};
+            for (let [key, value] of formData.entries()) {
+                jsonData[key] = value;
+            }
+            
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(jsonData)
+                });
+                
+                const data = await response.json();
+                
+                // Hide loading
+                document.getElementById('loading').classList.add('hidden');
+                
+                if (data.error) {
+                    alert('Error: ' + data.error);
+                    return;
+                }
+                
+                // Show results
+                displayResults(data);
+                
+            } catch (error) {
+                document.getElementById('loading').classList.add('hidden');
+                alert('Terjadi kesalahan saat memproses data: ' + error.message);
+            }
+        });
+        
+        function displayResults(data) {
+            // Update result text
+            document.getElementById('predictionResult').textContent = data.prediction;
+            document.getElementById('probability').textContent = (data.probability * 100).toFixed(2) + '%';
+            
+            // Update risk level
+            const riskLevel = data.risk_level;
+            const riskBadge = document.getElementById('riskBadge');
+            const riskContainer = document.getElementById('riskLevel');
+            
+            riskBadge.textContent = riskLevel;
+            
+            // Set colors based on risk level
+            if (riskLevel === 'Rendah') {
+                riskContainer.className = 'mt-6 p-4 rounded-lg bg-green-50';
+                riskBadge.className = 'px-4 py-2 rounded-full font-semibold bg-green-100 text-green-800';
+            } else if (riskLevel === 'Sedang') {
+                riskContainer.className = 'mt-6 p-4 rounded-lg bg-yellow-50';
+                riskBadge.className = 'px-4 py-2 rounded-full font-semibold bg-yellow-100 text-yellow-800';
+            } else {
+                riskContainer.className = 'mt-6 p-4 rounded-lg bg-red-50';
+                riskBadge.className = 'px-4 py-2 rounded-full font-semibold bg-red-100 text-red-800';
+            }
+            
+            // Update recommendations
+            const recommendations = document.getElementById('recommendations');
+            let recText = '';
+            
+            if (riskLevel === 'Rendah') {
+                recText = `
+                    <p>✅ Pertahankan gaya hidup sehat Anda!</p>
+                    <p>• Lanjutkan pola makan seimbang</p>
+                    <p>• Tetap aktif berolahraga secara teratur</p>
+                    <p>• Lakukan pemeriksaan kesehatan rutin</p>
+                `;
+            } else if (riskLevel === 'Sedang') {
+                recText = `
+                    <p>⚠️ Perlu perhatian lebih pada kesehatan Anda</p>
+                    <p>• Konsultasi dengan dokter untuk evaluasi lebih lanjut</p>
+                    <p>• Tingkatkan aktivitas fisik</p>
+                    <p>• Perhatikan pola makan dan hindari makanan tinggi lemak</p>
+                    <p>• Monitor tekanan darah dan kolesterol secara berkala</p>
+                `;
+            } else {
+                recText = `
+                    <p>🚨 Segera konsultasi dengan dokter!</p>
+                    <p>• Diperlukan pemeriksaan medis menyeluruh</p>
+                    <p>• Ikuti anjuran dokter dengan ketat</p>
+                    <p>• Ubah gaya hidup menjadi lebih sehat</p>
+                    <p>• Monitor kondisi kesehatan secara intensif</p>
+                `;
+            }
+            
+            recommendations.innerHTML = recText;
+            
+            // Show results
+            document.getElementById('results').classList.remove('hidden');
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function resetForm() {
+            document.getElementById('healthForm').reset();
+            document.getElementById('results').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
