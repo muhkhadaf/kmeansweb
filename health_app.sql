@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Sep 24, 2025 at 04:47 PM
+-- Generation Time: Sep 24, 2025 at 05:01 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -98,8 +98,8 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `username`, `email`, `password_hash`, `created_at`, `is_admin`) VALUES
-(1, 'daff', 'Muhkhadafi2309@gmail.com', '9b058d10ce4a58f4858c6959fa209e4c504e87e4441d168fa427bdd71f800ca3', '2025-09-24 11:45:14', 0),
-(2, 'dr Muhammad Khadafi Riyadi S.ked', 'dafiserua3@gmail.com', '9b058d10ce4a58f4858c6959fa209e4c504e87e4441d168fa427bdd71f800ca3', '2025-09-24 12:50:42', 0),
+(1, 'daff', 'contoh@gmail.com', 'e606e38b0d8c19b24cf0ee3808183162ea7cd63ff7912dbb22b5e803286b4446', '2025-09-24 11:45:14', 0),
+(2, 'dr Muhammad Khadafi Riyadi S.ked', 'user@user.com', 'e606e38b0d8c19b24cf0ee3808183162ea7cd63ff7912dbb22b5e803286b4446', '2025-09-24 12:50:42', 0),
 (3, 'admin', 'admin@admin.com', '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9', '2025-09-24 12:55:19', 1);
 
 --
